@@ -9,6 +9,7 @@ on:
     paths:
       - ".github/workflows/metrics.yml"
       - ".github/actions/profile-token/action.yml"
+      - "scripts/render_public_metrics.py"
 
 permissions:
   contents: write
@@ -27,7 +28,8 @@ jobs:
         with:
           private-token: ${{ secrets.METRICS_TOKEN }}
 
-      - name: Generate the profile metrics
+      - name: Generate the private-inclusive metrics
+        if: steps.profile-token.outputs.scope == 'Includes private repositories'
         uses: lowlighter/metrics@v3.34
         with:
           filename: assets/metrics-stats.svg
@@ -62,3 +64,19 @@ jobs:
             });
             const header = document.querySelector("h1");
             if (header) header.textContent = "${{ steps.profile-token.outputs.scope }}";
+
+      - name: Generate and publish the public language breakdown
+        if: steps.profile-token.outputs.scope == 'Public repositories'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          asset=assets/metrics-stats.svg
+          python3 scripts/render_public_metrics.py "$GITHUB_REPOSITORY_OWNER" "$asset"
+          if ! git diff --quiet -- "$asset"; then
+            endpoint="repos/$GITHUB_REPOSITORY/contents/$asset"
+            gh api --method PUT "$endpoint" \
+              -f message="chore(profile): refresh public metrics" \
+              -f branch="$GITHUB_REF_NAME" \
+              -f sha="$(git rev-parse "HEAD:$asset")" \
+              -f content="$(base64 -w0 "$asset")" --silent
+          fi
