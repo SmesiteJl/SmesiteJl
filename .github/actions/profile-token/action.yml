@@ -1,0 +1,33 @@
+name: Profile API token
+description: Use the owner's token when valid, with a public-data fallback
+inputs:
+  private-token:
+    description: Optional owner token for private repository metrics
+    required: false
+outputs:
+  token:
+    description: GitHub API token
+    value: ${{ steps.select.outputs.token }}
+  scope:
+    description: Data scope to show in the generated card
+    value: ${{ steps.select.outputs.scope }}
+runs:
+  using: composite
+  steps:
+    - id: select
+      shell: bash
+      env:
+        PRIVATE_TOKEN: ${{ inputs.private-token }}
+        PUBLIC_TOKEN: ${{ github.token }}
+      run: |
+        token="$PUBLIC_TOKEN"
+        scope="Public repositories"
+        if [[ -n "$PRIVATE_TOKEN" ]] &&
+          [[ "$(GH_TOKEN="$PRIVATE_TOKEN" gh api user --jq '.login' 2>/dev/null)" == "$GITHUB_REPOSITORY_OWNER" ]]; then
+          token="$PRIVATE_TOKEN"
+          scope="Includes private repositories"
+        else
+          echo "::warning::METRICS_TOKEN is missing or invalid for the profile owner. Using public data."
+        fi
+        printf '::add-mask::%s\n' "$token"
+        printf 'token=%s\nscope=%s\n' "$token" "$scope" >> "$GITHUB_OUTPUT"

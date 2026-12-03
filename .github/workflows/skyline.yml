@@ -19,21 +19,23 @@ jobs:
   skyline:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: ./.github/actions/profile-token
+        id: profile-token
+        with:
+          private-token: ${{ secrets.METRICS_TOKEN }}
+
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       - name: Install renderer dependencies
         run: pip install --quiet numpy pillow
 
-      # gh-skyline reads the contribution graph through the GraphQL API. The
-      # built-in GITHUB_TOKEN only sees public contributions; swap it for a PAT
-      # with read:user if the private ones should count too.
       - name: Generate the STL
         env:
-          GH_TOKEN: ${{ secrets.METRICS_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.profile-token.outputs.token }}
         run: |
           gh extension install github/gh-skyline
           gh skyline --user "${{ github.repository_owner }}" --full \
@@ -57,5 +59,8 @@ jobs:
           else
             git checkout -- assets/skyline-full.stl 2>/dev/null || true
           fi
-          git diff --staged --quiet || git commit -m "chore: refresh contribution skyline"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(profile): refresh contribution skyline"
+            git pull --rebase
+            git push
+          fi

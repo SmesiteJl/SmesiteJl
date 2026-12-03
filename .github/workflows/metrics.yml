@@ -6,7 +6,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/metrics.yml"]
+    paths:
+      - ".github/workflows/metrics.yml"
+      - ".github/actions/profile-token/action.yml"
 
 permissions:
   contents: write
@@ -14,23 +16,29 @@ permissions:
 jobs:
   metrics:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      # The point of this card is the numbers the hosted stats services cannot
-      # reach: it runs with a PAT of its own, so private repositories count.
-      # Public-only tooling reports ~125 commits and 0.9 MB of code; with the
-      # private work included it is 355 contributions and 2.8 MB.
-      - name: Stats including private repositories
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/profile-token
+        id: profile-token
+        with:
+          private-token: ${{ secrets.METRICS_TOKEN }}
+
+      - name: Generate the profile metrics
         uses: lowlighter/metrics@v3.34
         with:
           filename: assets/metrics-stats.svg
-          token: ${{ secrets.METRICS_TOKEN }}
+          token: ${{ steps.profile-token.outputs.token }}
           user: SmesiteJl
           base: header
           repositories_affiliations: owner
+          plugins_errors_fatal: yes
+          config_animations: no
           config_display: large
           config_timezone: Europe/Moscow
-          retries_output_action: 5
-          retries_delay_output_action: 30
           plugin_lines: yes
           plugin_lines_sections: history
           plugin_lines_skipped: SmesiteJl/free-sked, SmesiteJl/SmesiteJl
@@ -38,26 +46,19 @@ jobs:
           plugin_languages_limit: 6
           plugin_languages_threshold: 1%
           plugin_languages_sections: most-used
-          plugin_languages_colors: "0:#cba6f7, 1:#89b4fa, 2:#94e2d5, 3:#f9e2af, 4:#fab387, 5:#f5c2e7"
+          plugin_languages_colors: "0:#c8b3ff, 1:#a58fd5, 2:#8d79b5, 3:#7a699e, 4:#6c5e87, 5:#605775"
           plugin_languages_details: bytes-size, percentage
           extras_css: |
-            svg { background: #1e1e2e; color: #cdd6f4; }
-            h2 { color: #cba6f7 !important; }
-            .field, text, span, tspan { color: #cdd6f4 !important; }
-            a { color: #89b4fa !important; }
-            /* Diff history is drawn with GitHub's green/red; a CSS fill beats
-               the presentation attribute, so the palette wins. */
-            [fill="rgb(63, 185, 80)"] { fill: #a6e3a1 !important; }
-            [fill="rgb(218, 54, 51)"] { fill: #f38ba8 !important; }
-            [fill="#ebedf0"] { fill: #313244 !important; }
-            [fill="#9be9a8"] { fill: #45566e !important; }
-            [fill="#40c463"] { fill: #74c7ec !important; }
-            [fill="#30a14e"] { fill: #89b4fa !important; }
-            [fill="#216e39"] { fill: #cba6f7 !important; }
-          # The header is only enabled so the base GraphQL query runs; two of its
-          # rows say nothing worth saying. Removing the nodes (rather than hiding
-          # them) lets metrics measure the real height when it rasterises.
+            svg { background: #12111a; color: #f3effa; }
+            h2 { color: #c8b3ff !important; }
+            .field, text, span, tspan { color: #f3effa !important; }
+            a { color: #c8b3ff !important; }
+            [fill="rgb(63, 185, 80)"] { fill: #c8b3ff !important; }
+            [fill="rgb(218, 54, 51)"] { fill: #7a699e !important; }
           extras_js: |
-            document.querySelectorAll(".field").forEach(f => {
-              if (/Followed by|Joined GitHub/.test(f.textContent)) f.remove()
-            })
+            const fields = document.querySelectorAll(".field");
+            fields.forEach(field => {
+              if (/Followed by|Joined GitHub/.test(field.textContent)) field.remove();
+            });
+            const header = document.querySelector("h1");
+            if (header) header.textContent = "${{ steps.profile-token.outputs.scope }}";
