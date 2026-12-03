@@ -1,6 +1,9 @@
 # Nikita Moskalev
 
-<a href="https://smesitejl.tech/"><img src="assets/profile-banner.png" alt="smesitejl. Portfolio for Java backend development and automation" width="100%"></a>
+<p>
+  <a href="https://smesitejl.tech/"><img src="assets/profile-banner.png#gh-dark-mode-only" alt="smesitejl. Portfolio for Java backend development and automation" width="100%"></a>
+  <a href="https://smesitejl.tech/"><img src="assets/profile-banner-light.png#gh-light-mode-only" alt="smesitejl. Portfolio for Java backend development and automation" width="100%"></a>
+</p>
 
 <p>
   <img src="https://komarev.com/ghpvc/?username=SmesiteJl&amp;style=flat-square&amp;color=5c487d&amp;label=Views" alt="Profile views" height="18">
@@ -30,15 +33,24 @@ I build Java services and automate manual work, from connecting systems to build
 
 ## GitHub activity
 
-<img src="assets/account-metrics.svg" alt="Language breakdown across my public and private repositories" width="100%">
+<p>
+  <img src="assets/account-metrics.svg#gh-dark-mode-only" alt="Language breakdown across my public and private repositories" width="100%">
+  <img src="assets/account-metrics-light.svg#gh-light-mode-only" alt="Language breakdown across my public and private repositories" width="100%">
+</p>
 
 ### Contribution snake
 
-<img src="https://raw.githubusercontent.com/SmesiteJl/SmesiteJl/output/snake.svg" alt="Snake tracing my GitHub contribution graph" width="100%">
+<p>
+  <img src="https://raw.githubusercontent.com/SmesiteJl/SmesiteJl/output/snake-dark.svg#gh-dark-mode-only" alt="Snake tracing my GitHub contribution graph" width="100%">
+  <img src="https://raw.githubusercontent.com/SmesiteJl/SmesiteJl/output/snake-light.svg#gh-light-mode-only" alt="Snake tracing my GitHub contribution graph" width="100%">
+</p>
 
 ### Contribution skyline
 
-<img src="assets/skyline.gif" alt="Rotating 3D skyline of GitHub contributions" width="100%">
+<p>
+  <img src="assets/skyline-dark.png#gh-dark-mode-only" alt="Isometric skyline of GitHub contributions" width="100%">
+  <img src="assets/skyline-light.png#gh-light-mode-only" alt="Isometric skyline of GitHub contributions" width="100%">
+</p>
 
 [Open the archived 3D model](assets/skyline-full.stl)
 
