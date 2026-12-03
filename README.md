@@ -1,8 +1,8 @@
 # Nikita Moskalev
 
 <p>
-  <a href="https://smesitejl.tech/"><img src="assets/profile-banner.png#gh-dark-mode-only" alt="smesitejl. Portfolio for Java backend development and automation" width="100%"></a>
-  <a href="https://smesitejl.tech/"><img src="assets/profile-banner-light.png#gh-light-mode-only" alt="smesitejl. Portfolio for Java backend development and automation" width="100%"></a>
+  <img src="assets/profile-banner.png#gh-dark-mode-only" alt="smesitejl. Portfolio for Java backend development and automation" width="100%">
+  <img src="assets/profile-banner-light.png#gh-light-mode-only" alt="smesitejl. Portfolio for Java backend development and automation" width="100%">
 </p>
 
 <p>
