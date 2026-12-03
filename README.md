@@ -3,10 +3,10 @@
 <a href="https://smesitejl.tech/"><img src="assets/profile-banner.png" alt="smesitejl. Portfolio for Java backend development and automation" width="100%"></a>
 
 <p>
-  <img src="https://komarev.com/ghpvc/?username=SmesiteJl&amp;style=flat-square&amp;color=5c487d&amp;label=Profile+views" alt="Profile views" height="18">
-  <img src="https://img.shields.io/badge/Kazan%2C%20RU-31283e?style=flat-square" alt="Kazan, Russia" height="18">
-  <img src="https://img.shields.io/badge/KFU%20%2F%20ITIS-31283e?style=flat-square" alt="KFU / ITIS" height="18">
-  <img src="https://img.shields.io/badge/GitHub%20since-2022-5c487d?style=flat-square" alt="On GitHub since 2022" height="18">
+  <img src="https://komarev.com/ghpvc/?username=SmesiteJl&amp;style=flat-square&amp;color=5c487d&amp;label=Views" alt="Profile views" height="18">
+  <img src="https://img.shields.io/badge/Kazan-31283e?style=flat-square" alt="Kazan, Russia" height="18">
+  <img src="https://img.shields.io/badge/KFU%20ITIS-31283e?style=flat-square" alt="KFU / ITIS" height="18">
+  <img src="https://img.shields.io/badge/GitHub-2022-5c487d?style=flat-square" alt="On GitHub since 2022" height="18">
 </p>
 
 [Portfolio](https://smesitejl.tech/) · [Java Notes](https://smesitejl.tech/java) · [Telegram](https://t.me/smesitejl)
