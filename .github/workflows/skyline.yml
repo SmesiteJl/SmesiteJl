@@ -2,7 +2,7 @@ name: Skyline
 
 on:
   schedule:
-    # Monthly. The GIF is a binary blob, so refreshing it on every push would
+    # Monthly. The artwork is binary, so refreshing it on every push would
     # grow the repository history far faster than the picture actually changes.
     - cron: "12 6 1 * *"
   workflow_dispatch:
@@ -41,11 +41,12 @@ jobs:
           gh skyline --user "${{ github.repository_owner }}" --full \
             --output assets/skyline-full.stl
 
-      - name: Render the animation
+      - name: Render the light and dark skyline
         run: |
-          python scripts/render_skyline.py assets/skyline-full.stl \
-            --out assets/skyline.gif \
-            --frames 28 --sweep 52 --width 800 --height 420 --ss 3 --duration 100
+          for theme in light dark; do
+            python scripts/render_skyline.py assets/skyline-full.stl \
+              --out "assets/skyline-$theme.png" --theme "$theme" --yaw 17 --width 960 --height 320
+          done
 
       - name: Commit
         env:
@@ -53,7 +54,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/skyline.gif
+          git add assets/skyline-light.png assets/skyline-dark.png
           if [ "$COMMIT_STL" = "true" ]; then
             git add assets/skyline-full.stl
           else

@@ -36,19 +36,20 @@ jobs:
         if: steps.profile-token.outputs.scope == 'Includes private repositories'
         env:
           GH_TOKEN: ${{ steps.profile-token.outputs.token }}
-        run: python3 scripts/render_repository_metrics.py "$GITHUB_REPOSITORY_OWNER" assets/account-metrics.svg
+        run: python3 scripts/render_repository_metrics.py "$GITHUB_REPOSITORY_OWNER" assets/account-metrics.svg --light-output assets/account-metrics-light.svg
 
       - name: Publish the updated card
         if: steps.profile-token.outputs.scope == 'Includes private repositories'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          asset=assets/account-metrics.svg
-          if ! git diff --quiet -- "$asset"; then
-            endpoint="repos/$GITHUB_REPOSITORY/contents/$asset"
-            gh api --method PUT "$endpoint" \
-              -f message="chore(profile): refresh repository metrics" \
-              -f branch="$GITHUB_REF_NAME" \
-              -f sha="$(git rev-parse "HEAD:$asset")" \
-              -f content="$(base64 -w0 "$asset")" --silent
-          fi
+          for asset in assets/account-metrics.svg assets/account-metrics-light.svg; do
+            if ! git diff --quiet -- "$asset"; then
+              endpoint="repos/$GITHUB_REPOSITORY/contents/$asset"
+              gh api --method PUT "$endpoint" \
+                -f message="chore(profile): refresh repository metrics" \
+                -f branch="$GITHUB_REF_NAME" \
+                -f sha="$(git rev-parse "HEAD:$asset")" \
+                -f content="$(base64 -w0 "$asset")" --silent
+            fi
+          done

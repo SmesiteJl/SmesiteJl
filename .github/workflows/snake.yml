@@ -20,11 +20,9 @@ jobs:
         id: snake
         with:
           github_user_name: SmesiteJl
-          # Catppuccin Mocha: surface0 for empty days, then a sapphire → mauve
-          # ramp for the four contribution levels. The snake itself is pink so
-          # it stays legible against every cell colour.
           outputs: |
-            dist/snake.svg?palette=github-dark&color_snake=#f5c2e7&color_dots=#313244,#45566e,#74c7ec,#89b4fa,#cba6f7
+            dist/snake-dark.svg?palette=github-dark&color_snake=#e5d7ff&color_dots=#292338,#45375d,#69558a,#9278bd,#c8b3ff
+            dist/snake-light.svg?palette=github&color_snake=#4e358a&color_dots=#eee8f5,#dfd1f0,#cbb6e8,#a78acb,#7759a8
 
       # Published to a separate branch so the generated artefact never shows up
       # in main's history or diffs.

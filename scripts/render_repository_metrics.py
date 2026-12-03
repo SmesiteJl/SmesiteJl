@@ -48,7 +48,14 @@ def account_languages(owner: str):
     return len(repositories) - private_count, private_count, totals
 
 
-def render(public_count: int, private_count: int, totals: Counter) -> str:
+PALETTES = {
+    "dark": ("#12111a", "#f3effa", "#bcb5ca", "#302b3e", "#c8b3ff", "#9381ba"),
+    "light": ("#f5f2f9", "#211a2f", "#534962", "#e4dcef", "#5934ab", "#8a74b2"),
+}
+
+
+def render(public_count: int, private_count: int, totals: Counter, theme: str) -> str:
+    background, text, muted, track, accent, secondary = PALETTES[theme]
     top = sorted(totals.items(), key=lambda item: (-item[1], item[0]))[:5]
     total_bytes = sum(totals.values())
     other_bytes = total_bytes - sum(size for _, size in top)
@@ -58,23 +65,23 @@ def render(public_count: int, private_count: int, totals: Counter) -> str:
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 {height}" role="img" aria-labelledby="title description">',
         '<title id="title">Languages across GitHub repositories</title>',
         f'<desc id="description">Share of source bytes across {public_count} public and {private_count} private repositories, as reported by GitHub.</desc>',
-        '<rect width="100%" height="100%" rx="6" fill="#12111a"/>',
+        f'<rect width="100%" height="100%" rx="6" fill="{background}"/>',
         '<g font-family="system-ui, sans-serif">',
-        '<text x="24" y="34" fill="#f3effa" font-size="21" font-weight="650">Public and private repositories</text>',
-        f'<text x="24" y="59" fill="#bcb5ca" font-size="14">{public_count} public · {private_count} private · {total_bytes / (1024 ** 2):.1f} MiB across all languages</text>',
+        f'<text x="24" y="34" fill="{text}" font-size="21" font-weight="650">Public and private repositories</text>',
+        f'<text x="24" y="59" fill="{muted}" font-size="14">{public_count} public · {private_count} private · {total_bytes / (1024 ** 2):.1f} MiB across all languages</text>',
     ]
     for index, (language, size) in enumerate(rows):
         percent = size * 100 / total_bytes
         y = 81 + index * 32
-        fill = "#c8b3ff" if index == 0 else "#9381ba"
+        fill = accent if index == 0 else secondary
         lines.extend([
-            f'<text x="24" y="{y + 13}" fill="#f3effa" font-size="15">{escape(language)}</text>',
-            f'<rect x="176" y="{y + 1}" width="368" height="14" rx="2" fill="#302b3e"/>',
+            f'<text x="24" y="{y + 13}" fill="{text}" font-size="15">{escape(language)}</text>',
+            f'<rect x="176" y="{y + 1}" width="368" height="14" rx="2" fill="{track}"/>',
             f'<rect x="176" y="{y + 1}" width="{368 * percent / 100:.2f}" height="14" rx="2" fill="{fill}"/>',
-            f'<text x="616" y="{y + 13}" fill="#bcb5ca" font-size="14" text-anchor="end">{percent:.1f}%</text>',
+            f'<text x="616" y="{y + 13}" fill="{muted}" font-size="14" text-anchor="end">{percent:.1f}%</text>',
         ])
     if not rows:
-        lines.append('<text x="24" y="85" fill="#bcb5ca" font-size="14">No language data available</text>')
+        lines.append(f'<text x="24" y="85" fill="{muted}" font-size="14">No language data available</text>')
     return "\n".join([*lines, "</g>", "</svg>", ""])
 
 
@@ -82,5 +89,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("owner")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--light-output", type=Path)
     args = parser.parse_args()
-    args.output.write_text(render(*account_languages(args.owner)), encoding="utf-8")
+    data = account_languages(args.owner)
+    args.output.write_text(render(*data, theme="dark"), encoding="utf-8")
+    if args.light_output:
+        args.light_output.write_text(render(*data, theme="light"), encoding="utf-8")

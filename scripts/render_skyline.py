@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
-"""Render a gh-skyline STL into a rotating animation for the profile README.
+"""Render a gh-skyline STL with the portfolio's light and dark palettes.
 
-Rasterises the mesh with a stochastic-sample painter's algorithm: every triangle
-is splatted with a number of barycentric samples proportional to its projected
-area, then samples are drawn far-to-near so nearer geometry wins. Fully
-vectorised with numpy, so a full turntable renders in seconds.
-
-Palette is Catppuccin Mocha.
+The renderer samples each triangle and draws its points from far to near.
 """
 
 from __future__ import annotations
@@ -18,14 +13,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-# --- Catppuccin Mocha -------------------------------------------------------
-BASE = (30, 30, 46)  # #1e1e2e
-CRUST = (17, 17, 27)  # #11111b
-MAUVE = (203, 166, 247)  # #cba6f7
-BLUE = (137, 180, 250)  # #89b4fa
-SAPPHIRE = (116, 199, 236)  # #74c7ec
-TEAL = (148, 226, 213)  # #94e2d5
-SURFACE = (49, 50, 68)  # #313244
+PALETTES = {
+    "dark": ("#12111a", "#292338", "#70618e", "#c8b3ff"),
+    "light": ("#f5f2f9", "#e4dcef", "#806ca5", "#5934ab"),
+}
+
+
+def rgb(hex_colour: str) -> tuple[int, int, int]:
+    return tuple(bytes.fromhex(hex_colour[1:]))
 
 
 def load_stl(path: Path) -> np.ndarray:
@@ -62,26 +57,15 @@ def rotation(yaw: float, pitch: float) -> np.ndarray:
     return rx @ rz
 
 
-def shade(normals: np.ndarray, height: np.ndarray) -> np.ndarray:
-    """Flat shading: a height ramp tinted by a key light and a cool fill."""
-    key = np.array([0.45, -0.55, 0.70])
-    key /= np.linalg.norm(key)
-    lam = np.clip(normals @ key, 0.0, 1.0)
-    fill = np.clip(normals @ np.array([-0.6, 0.25, 0.30]), 0.0, 1.0)
-
-    # Ramp from a dark plinth at ground level up through sapphire to mauve, so
-    # the base plate recedes and the contribution towers carry the colour.
-    t = np.clip(height, 0.0, 1.0)[:, None]
-    low = np.array(SURFACE, dtype=float)[None, :]
-    mid = np.array(SAPPHIRE, dtype=float)[None, :]
-    high = np.array(MAUVE, dtype=float)[None, :]
-    k = np.clip(t / 0.16, 0.0, 1.0)
-    base = low * (1 - k) + mid * k
-    k2 = np.clip((t - 0.16) / 0.84, 0.0, 1.0)
-    base = base * (1 - k2) + high * k2
-
-    lit = base * (0.32 + 0.60 * lam[:, None]) + np.array(BLUE)[None, :] * 0.16 * fill[:, None]
-    return np.clip(lit, 0, 255)
+def shade(normals: np.ndarray, height: np.ndarray, palette: tuple[str, ...]) -> np.ndarray:
+    """Shade the base plane and the contribution towers with one hue."""
+    background, plate, lowest, highest = (np.array(rgb(colour)) for colour in palette)
+    key = np.array([-0.35, 0.30, 0.89])
+    light = np.clip(normals @ key, 0.0, 1.0)[:, None]
+    level = np.clip(height, 0.0, 1.0)[:, None]
+    towers = lowest * (1 - level) + highest * level
+    lit = background + (towers - background) * (0.67 + 0.33 * light)
+    return np.where(level > 0, lit, plate)
 
 
 def reference_span(tris: np.ndarray, yaws: np.ndarray) -> float:
@@ -98,7 +82,7 @@ def reference_span(tris: np.ndarray, yaws: np.ndarray) -> float:
 
 
 def render(
-    tris: np.ndarray, yaw: float, width: int, height: int, ref_span: float, ss: int = 2
+    tris: np.ndarray, yaw: float, width: int, height: int, ref_span: float, palette: tuple[str, ...], ss: int = 2
 ) -> Image.Image:
     W, H = width * ss, height * ss
     # Negative pitch tilts the camera above the horizon, so model +z (building
@@ -120,7 +104,7 @@ def render(
     front = nrm[:, 2] > 0.0
     pts, nrm = pts[front], nrm[front]
     if len(pts) == 0:
-        return Image.new("RGB", (width, height), CRUST)
+        return Image.new("RGB", (width, height), rgb(palette[0]))
 
     # Orthographic projection, fitted to the frame by bounding box. The zoom is
     # taken from a fixed reference span (the yaw-invariant model diagonal) so
@@ -137,7 +121,7 @@ def render(
     # Model-space height drives the colour ramp.
     zmodel = tris[ok][front][:, :, 2].mean(axis=1)
     zmodel = (zmodel - zmodel.min()) / max(np.ptp(zmodel), 1e-9)
-    colours = shade(nrm, zmodel)
+    colours = shade(nrm, zmodel, palette)
 
     # Samples per triangle, proportional to projected area.
     area = 0.5 * np.abs(
@@ -196,7 +180,7 @@ def render(
     flat = yi[order] * W + xi[order]
 
     canvas = np.empty((H * W, 3), dtype=np.float32)
-    canvas[:] = np.array(CRUST, dtype=np.float32)
+    canvas[:] = rgb(palette[0])
     canvas[flat] = colours[idx[order]].astype(np.float32)
 
     img = Image.fromarray(canvas.reshape(H, W, 3).astype(np.uint8), "RGB")
@@ -214,15 +198,20 @@ def main() -> None:
     ap.add_argument("--sweep", type=float, default=360.0, help="degrees covered by the loop")
     ap.add_argument("--duration", type=int, default=90, help="ms per frame")
     ap.add_argument("--ss", type=int, default=3, help="supersampling factor")
+    ap.add_argument("--theme", choices=PALETTES, default="dark")
     args = ap.parse_args()
 
-    tris = normalise(load_stl(args.stl))
+    mesh = load_stl(args.stl)
+    # gh-skyline places the contribution ground plane at z=0. Drop the
+    # engraved extrusion below it while retaining the platform top.
+    tris = normalise(mesh[(mesh[:, :, 2] >= 0).all(axis=1)])
+    palette = PALETTES[args.theme]
     print(f"{args.stl.name}: {len(tris):,} triangles")
 
     if args.frames <= 1:
         yaws = np.array([np.radians(args.yaw)])
         span = reference_span(tris, yaws)
-        render(tris, yaws[0], args.width, args.height, span, args.ss).save(args.out)
+        render(tris, yaws[0], args.width, args.height, span, palette, args.ss).save(args.out)
         print(f"wrote {args.out}")
         return
 
@@ -237,7 +226,7 @@ def main() -> None:
     span = reference_span(tris, yaws)
     frames = []
     for i, yaw in enumerate(yaws):
-        frames.append(render(tris, yaw, args.width, args.height, span, args.ss))
+        frames.append(render(tris, yaw, args.width, args.height, span, palette, args.ss))
         print(f"  frame {i + 1}/{len(yaws)}", flush=True)
 
     frames[0].save(
