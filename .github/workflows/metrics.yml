@@ -9,7 +9,7 @@ on:
     paths:
       - ".github/workflows/metrics.yml"
       - ".github/actions/profile-token/action.yml"
-      - "scripts/render_public_metrics.py"
+      - "scripts/render_repository_metrics.py"
 
 permissions:
   contents: write
@@ -28,54 +28,26 @@ jobs:
         with:
           private-token: ${{ secrets.METRICS_TOKEN }}
 
-      - name: Generate the private-inclusive metrics
-        if: steps.profile-token.outputs.scope == 'Includes private repositories'
-        uses: lowlighter/metrics@v3.34
-        with:
-          filename: assets/repository-metrics.svg
-          token: ${{ steps.profile-token.outputs.token }}
-          user: SmesiteJl
-          base: header
-          repositories_affiliations: owner
-          plugins_errors_fatal: yes
-          config_animations: no
-          config_display: large
-          config_timezone: Europe/Moscow
-          plugin_lines: yes
-          plugin_lines_sections: history
-          plugin_lines_skipped: SmesiteJl/free-sked, SmesiteJl/SmesiteJl
-          plugin_languages: yes
-          plugin_languages_limit: 6
-          plugin_languages_threshold: 1%
-          plugin_languages_sections: most-used
-          plugin_languages_colors: "0:#c8b3ff, 1:#a58fd5, 2:#8d79b5, 3:#7a699e, 4:#6c5e87, 5:#605775"
-          plugin_languages_details: bytes-size, percentage
-          extras_css: |
-            svg { background: #12111a; color: #f3effa; }
-            h2 { color: #c8b3ff !important; }
-            .field, text, span, tspan { color: #f3effa !important; }
-            a { color: #c8b3ff !important; }
-            [fill="rgb(63, 185, 80)"] { fill: #c8b3ff !important; }
-            [fill="rgb(218, 54, 51)"] { fill: #7a699e !important; }
-          extras_js: |
-            const fields = document.querySelectorAll(".field");
-            fields.forEach(field => {
-              if (/Followed by|Joined GitHub/.test(field.textContent)) field.remove();
-            });
-            const header = document.querySelector("h1");
-            if (header) header.textContent = "${{ steps.profile-token.outputs.scope }}";
-
-      - name: Generate and publish the public language breakdown
+      - name: Keep the last full snapshot if the token needs renewal
         if: steps.profile-token.outputs.scope == 'Public repositories'
+        run: echo "::warning::Renew METRICS_TOKEN to refresh the full repository metrics."
+
+      - name: Generate the full repository metrics
+        if: steps.profile-token.outputs.scope == 'Includes private repositories'
+        env:
+          GH_TOKEN: ${{ steps.profile-token.outputs.token }}
+        run: python3 scripts/render_repository_metrics.py "$GITHUB_REPOSITORY_OWNER" assets/account-metrics.svg
+
+      - name: Publish the updated card
+        if: steps.profile-token.outputs.scope == 'Includes private repositories'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          asset=assets/repository-metrics.svg
-          python3 scripts/render_public_metrics.py "$GITHUB_REPOSITORY_OWNER" "$asset"
+          asset=assets/account-metrics.svg
           if ! git diff --quiet -- "$asset"; then
             endpoint="repos/$GITHUB_REPOSITORY/contents/$asset"
             gh api --method PUT "$endpoint" \
-              -f message="chore(profile): refresh public metrics" \
+              -f message="chore(profile): refresh repository metrics" \
               -f branch="$GITHUB_REF_NAME" \
               -f sha="$(git rev-parse "HEAD:$asset")" \
               -f content="$(base64 -w0 "$asset")" --silent

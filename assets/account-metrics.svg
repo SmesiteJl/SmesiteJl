@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 292" role="img" aria-labelledby="title description">
+<title id="title">Languages across GitHub repositories</title>
+<desc id="description">Share of source bytes across 12 public and 23 private repositories, as reported by GitHub.</desc>
+<rect width="100%" height="100%" rx="6" fill="#12111a"/>
+<g font-family="system-ui, sans-serif">
+<text x="24" y="34" fill="#f3effa" font-size="21" font-weight="650">Public and private repositories</text>
+<text x="24" y="59" fill="#bcb5ca" font-size="14">12 public · 23 private · 12.4 MiB across all languages</text>
+<text x="24" y="94" fill="#f3effa" font-size="15">HTML</text>
+<rect x="176" y="82" width="368" height="14" rx="2" fill="#302b3e"/>
+<rect x="176" y="82" width="123.36" height="14" rx="2" fill="#c8b3ff"/>
+<text x="616" y="94" fill="#bcb5ca" font-size="14" text-anchor="end">33.5%</text>
+<text x="24" y="126" fill="#f3effa" font-size="15">Java</text>
+<rect x="176" y="114" width="368" height="14" rx="2" fill="#302b3e"/>
+<rect x="176" y="114" width="89.70" height="14" rx="2" fill="#9381ba"/>
+<text x="616" y="126" fill="#bcb5ca" font-size="14" text-anchor="end">24.4%</text>
+<text x="24" y="158" fill="#f3effa" font-size="15">JavaScript</text>
+<rect x="176" y="146" width="368" height="14" rx="2" fill="#302b3e"/>
+<rect x="176" y="146" width="76.44" height="14" rx="2" fill="#9381ba"/>
+<text x="616" y="158" fill="#bcb5ca" font-size="14" text-anchor="end">20.8%</text>
+<text x="24" y="190" fill="#f3effa" font-size="15">Python</text>
+<rect x="176" y="178" width="368" height="14" rx="2" fill="#302b3e"/>
+<rect x="176" y="178" width="40.65" height="14" rx="2" fill="#9381ba"/>
+<text x="616" y="190" fill="#bcb5ca" font-size="14" text-anchor="end">11.0%</text>
+<text x="24" y="222" fill="#f3effa" font-size="15">CSS</text>
+<rect x="176" y="210" width="368" height="14" rx="2" fill="#302b3e"/>
+<rect x="176" y="210" width="14.80" height="14" rx="2" fill="#9381ba"/>
+<text x="616" y="222" fill="#bcb5ca" font-size="14" text-anchor="end">4.0%</text>
+<text x="24" y="254" fill="#f3effa" font-size="15">Other</text>
+<rect x="176" y="242" width="368" height="14" rx="2" fill="#302b3e"/>
+<rect x="176" y="242" width="23.05" height="14" rx="2" fill="#9381ba"/>
+<text x="616" y="254" fill="#bcb5ca" font-size="14" text-anchor="end">6.3%</text>
+</g>
+</svg>
