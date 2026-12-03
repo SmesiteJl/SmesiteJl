@@ -21,7 +21,7 @@ I build Java services and automate manual work, from connecting systems to build
 
 ## GitHub activity
 
-<img src="assets/metrics-stats.svg" alt="Repository statistics and language breakdown, with data coverage shown in the chart" width="100%">
+<img src="assets/repository-metrics.svg" alt="Repository statistics and language breakdown, with data coverage shown in the chart" width="100%">
 
 <details>
 <summary>Contribution skyline and snake</summary>

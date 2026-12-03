@@ -32,7 +32,7 @@ jobs:
         if: steps.profile-token.outputs.scope == 'Includes private repositories'
         uses: lowlighter/metrics@v3.34
         with:
-          filename: assets/metrics-stats.svg
+          filename: assets/repository-metrics.svg
           token: ${{ steps.profile-token.outputs.token }}
           user: SmesiteJl
           base: header
@@ -70,7 +70,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          asset=assets/metrics-stats.svg
+          asset=assets/repository-metrics.svg
           python3 scripts/render_public_metrics.py "$GITHUB_REPOSITORY_OWNER" "$asset"
           if ! git diff --quiet -- "$asset"; then
             endpoint="repos/$GITHUB_REPOSITORY/contents/$asset"
